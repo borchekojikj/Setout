@@ -1,100 +1,118 @@
 extends base
-include _reviewCard
 
-block append head
+block content
+  - const photos = [tour.imageCover].concat(tour.images)
+  - const route = tourView.route(tour, { width: 420, height: 300, pad: 56, gap: 34, withStart: true })
+  - const departures = tourView.departures(tour)
+  - const reviews = tour.reviews.filter(review => review.user)
+  - const quote = reviews.slice().sort((a, b) => b.rating - a.rating)[0]
+  - const town = tourView.town(tour.startLocation)
 
+  main.main
+    section.wrap.tour-head
+      h1(class={ 'is-long': tour.name.length > 16 })= tour.name
+      .tour-head__row
+        p= tour.summary
+        dl.facts
+          div
+            dt Length
+            dd= tourView.days(tour.duration)
+          div
+            dt Difficulty
+            dd: +difficulty(tour.difficulty)
+          div
+            dt Group size
+            dd= `Up to ${tour.maxGroupSize}`
+          div
+            dt= tour.ratingsQuantity ? `From ${tour.ratingsQuantity} ${tour.ratingsQuantity === 1 ? 'review' : 'reviews'}` : 'Rating'
+            dd= tour.ratingsQuantity ? `${tour.ratingsAverage.toFixed(1)} of 5` : 'No reviews yet'
+        a.btn(href='#book') Dates and booking, #{tourView.money(tour.price)}
 
-  script(src='https://js.stripe.com/v3/')
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    section.stage(aria-labelledby='route-title')
+      .stage__photos
+        each photo, i in photos
+          img(src=`/img/tours/${photo}`, alt=`${tour.name}, photo ${i + 1} of ${photos.length}`, hidden=i > 0)
+        if photos.length > 1
+          .thumbs(hidden)
+            each photo, i in photos
+              button(type='button', data-photo=i, aria-pressed=i === 0 ? 'true' : 'false', aria-label=`Show photo ${i + 1}`)
+                img(src=`/img/tours/${photo}`, alt='')
 
-  //- script(src='/js/leaflet.js' defer)
+      if route
+        .stage__route
+          h2.title.title--small#route-title #{tourView.count(tour.locations.length)} #{tour.locations.length === 1 ? 'stop' : 'stops'} in #{tourView.count(tour.duration).toLowerCase()} #{tour.duration === 1 ? 'day' : 'days'}
+          svg.route-map(viewBox='0 0 420 300', role='img', aria-label=`Map of the route: ${tourView.list(tour.locations.map(stop => stop.description))}`)
+            g.route-map__grid
+              each line in route.meridians
+                line(x1=line.at, y1='0', x2=line.at, y2='300')
+                text(x=line.at + 5, y='294')= line.label
+              each line in route.parallels
+                line(x1='0', y1=line.at, x2='420', y2=line.at)
+                text(x='4', y=line.at - 5)= line.label
+            if route.start
+              line.route-map__approach(x1=route.start.x, y1=route.start.y, x2=route.points[0].x, y2=route.points[0].y)
+            if route.points.length > 1
+              polyline.route-map__path(points=route.path)
+            if route.start
+              rect.route-map__start(x=route.start.x - 6, y=route.start.y - 6, width='12', height='12')
+              text.route-map__town(x=route.start.x + (route.start.labelLeft ? -14 : 14), y=route.start.y - 12, text-anchor=route.start.labelLeft ? 'end' : 'start')= route.start.name
+            each point, i in route.points
+              g.route-map__stop(class={ 'is-on': i === 0 })
+                circle(cx=point.x, cy=point.y, r='14')
+                text(x=point.x, y=point.y + 5)= point.day
+          ol.stops
+            each stop, i in tour.locations
+              - const photo = stop.image ? photos.indexOf(stop.image) : -1
+              li: button(type='button', data-stop=i, data-stop-photo=photo > -1 ? photo : null, aria-pressed=i === 0 ? 'true' : 'false')
+                span.stops__day= `Day ${stop.day}`
+                span= stop.description
 
-mixin overviewBox(label, text, icon)
-  .overview-box__detail
-    svg.overview-box__icon
-      use(xlink:href=`/img/icons.svg#icon-${icon}`)
-    span.overview-box__label= label
-    span.overview-box__text= text
+    section.wrap.split#book
+      .split__main
+        h2.title About this tour
+        if tour.description
+          .prose
+            each paragraph in tour.description.split('\n')
+              p= paragraph
+        if tour.guides.length
+          h3.subtitle Your guides
+          ul.people
+            each guide in tour.guides
+              li.person
+                img(src=`/img/users/${guide.photo}`, alt='')
+                strong= guide.name
+                span= guide.role === 'lead-guide' ? 'Lead guide' : 'Tour guide'
 
-
-
-
-
-
-block content 
-
-  section.section-header
-    .header__hero
-      .header__hero-overlay &nbsp;
-      img.header__hero-img(src=`/img/tours/${tour.imageCover}`, alt=`${tour.name}`)
-
-    .heading-box
-      h1.heading-primary
-        span= tour.name
-      .heading-box__group
-        .heading-box__detail
-          svg.heading-box__icon
-            use(xlink:href='/img/icons.svg#icon-clock')
-          span.heading-box__text= `${tour.duration} days`
-        .heading-box__detail
-          svg.heading-box__icon
-            use(xlink:href='/img/icons.svg#icon-map-pin')
-          span.heading-box__text= tour.startLocation.description
-
-  section.section-description
-    .overview-box
-      div
-        .overview-box__group
-          h2.heading-secondary.ma-bt-lg Quick facts
-          - const date = tour.startDates[0].toLocaleString('en-us', {month: 'long', year: 'numeric'})
-          +overviewBox('Next date', date, 'calendar')
-          +overviewBox('Difficulty', tour.difficulty, 'trending-up')
-          +overviewBox('Participants', `${tour.maxGroupSize} people`, 'user')
-          +overviewBox('Rating', `${tour.ratingsAverage} / 5`, 'star')
-
-        .overview-box__group
-          h2.heading-secondary.ma-bt-lg Your tour guides
-          each guide in tour.guides
-            .overview-box__detail
-              img.overview-box__img(src=`/img/users/${guide.photo}`, alt=`${guide.name}`)
-
-              - if(guide.role ==='lead-guide')
-                span.overview-box__label Lead guide
-              - if(guide.role ==='guide')
-                span.overview-box__label Tour guide
-              span.overview-box__text= guide.name
-
-
-    .description-box
-      h2.heading-secondary.ma-bt-lg= `About ${tour.name} tour`
-      - const paragraphs = tour.description.split('\n');
-      each p in paragraphs 
-        p.description__text= p
-
-  section.section-pictures
-    each img, i in tour.images
-      .picture-box
-        img.picture-box__img(src=`/img/tours/${img}`, alt=`${tour.name} Tour ${i+1}`, class=`picture-box__img--${i+1}`)
-
-
-  section.section-map
-    #map(data-locations=`${JSON.stringify(tour.locations)}`)
-
-  section.section-reviews
-    .reviews
-      each review in tour.reviews
-        +reviewCard(review)
-
-  section.section-cta
-    .cta
-      .cta__img.cta__img--logo
-        img(src='/img/logo-white.png', alt='Natours logo')
-      img.cta__img.cta__img--1(src=`/img/tours/${tour.images[1]}`, alt=`Tour Image`)
-      img.cta__img.cta__img--2(src=`/img/tours/${tour.images[2]}`, alt='')
-      .cta__content
-        h2.heading-secondary What are you waiting for?
-        p.cta__text= `${tour.duration}  days. 1 adventure. Infinite memories. Make it yours today!`
-        if user
-          button.btn.btn--green.span-all-rows#book-tour(data-tour-id=`${tour.id}`) Book tour now!
+      .split__side.booking
+        h2.title.title--small Departures
+        if departures.length
+          if town
+            p.muted All departures start in #{town}
+          ul.booking__dates
+            each date in departures
+              li= date
         else
-          a.btn.btn--green.span-all-rows(href='/login') Log in to book tour!
+          p.muted No dates set yet
+        p.booking__price
+          strong= tourView.money(tour.price)
+          span.muted per person
+        if user
+          button.btn.btn--wide#book-tour(type='button', data-tour-id=tour.id) Book this tour
+        else
+          a.btn.btn--wide(href='/login') Log in to book
+
+    if reviews.length
+      section.band
+        .wrap.split
+          .split__main
+            h2.title #{tour.ratingsAverage.toFixed(1)} out of 5, from #{tourView.count(tour.ratingsQuantity).toLowerCase()} #{tour.ratingsQuantity === 1 ? 'traveller' : 'travellers'}
+            blockquote.quote
+              p= quote.review
+              footer= quote.user.name
+          if reviews.length > 1
+            ul.split__side.reviews
+              each review in reviews
+                if review !== quote
+                  +reviewItem(review)
+
+include _reviewCard

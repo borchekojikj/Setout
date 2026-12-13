@@ -73,6 +73,7 @@ exports.getMyTours = async (req, res, next) => {
   console.log(tours);
   res.status(200).render('overview', {
     title: 'My Tours',
+    myTours: true,
     tours
   });
 };

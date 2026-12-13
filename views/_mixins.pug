@@ -1,0 +1,13 @@
+//- The mark is the "trail starts here" sign: three painted blazes
+mixin logoMark
+  svg(viewBox='0 0 26 34', aria-hidden='true')
+    rect(x='9.5', y='0', width='7', height='15', rx='1', fill='#ff7730')
+    rect(x='0', y='19', width='7', height='15', rx='1', fill='#55c57a')
+    rect(x='19', y='19', width='7', height='15', rx='1', fill='#55c57a')
+
+mixin difficulty(level)
+  span.blazes
+    svg(width='24', height='16', viewBox='0 0 24 16', aria-hidden='true')
+      each n in [1, 2, 3]
+        rect(x=(n - 1) * 9, y='0', width='6', height='16', rx='1', class={ 'is-on': n <= tourView.level(level) })
+    = tourView.capitalize(level)

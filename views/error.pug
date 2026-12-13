@@ -1,9 +1,8 @@
 extends base
 
 block content
-  main.main
-    .error
-      .error__title
-        h2.heading-secondary.heading-secondary--error Uh oh! Something went wrong!   
-        h2.error__emoji 😢 🤯
-      .error__msg= msg
+  main.main.main--simple
+    .wrap.error
+      h1.title Something went wrong
+      p= msg
+      a.btn(href='/') See all tours

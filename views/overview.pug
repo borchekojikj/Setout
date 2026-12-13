@@ -1,46 +1,68 @@
 extends base
+include _tourRow
 
 block content
+  if myTours
+    main.main.main--simple
+      .wrap
+        h1.title My bookings
+        if tours.length
+          .tour-list
+            each tour in tours
+              +tourRow(tour)
+        else
+          .empty
+            p You haven't booked a tour yet.
+            a.btn(href='/') See all tours
 
-  main.main
-    .card-container
-      each tour in tours
-        .card
-          .card__header
-            .card__picture
-              .card__picture-overlay &nbsp;
-              img.card__picture-img(src=`/img/tours/${tour.imageCover}`, alt=`${tour.name}`)
-            h3.heading-tertirary
-              span= tour.name
+  else
+    - const guides = tourView.guides(tours)
+    - const days = tours.map(tour => tour.duration)
+    - const everyTourHasLead = tours.every(tour => tour.guides.some(guide => guide.role === 'lead-guide'))
 
-          .card__details
-            h4.card__sub-heading= `${tour.difficulty} ${tour.duration}-day tour`
-            p.card__text= tour.summary
-            .card__data
-              svg.card__icon
-                use(xlink:href='img/icons.svg#icon-map-pin')
-              span= tour.startLocation.description
-            .card__data
-              svg.card__icon
-                use(xlink:href='/img/icons.svg#icon-calendar')
-              span= tour.startDates[0].toLocaleString('en-us', {month: 'long', year: 'numeric'})
-            .card__data
-              svg.card__icon
-                use(xlink:href='/img/icons.svg#icon-flag')
-              |       
-              span= `${tour.locations.length} stops`
-            .card__data
-              svg.card__icon
-                use(xlink:href='/img/icons.svg#icon-user')
-              span= `${tour.maxGroupSize} people`
+    main.main
+      section.hero
+        img.hero__img(src='/img/hero.jpg', alt='Someone standing on the roof of a truck, watching the northern lights')
+        .wrap.hero__text
+          h1 Go out with someone who knows the way
+          if tours.length
+            p #{tourView.count(tours.length)} guided #{tours.length === 1 ? 'tour' : 'tours'}, from #{Math.min(...days)} to #{Math.max(...days)} days long, in groups of up to #{Math.max(...tours.map(tour => tour.maxGroupSize))}.
+            a.btn.btn--bright(href='#tours') See the tours
 
-          .card__footer
-            p
-              span.card__footer-value= `$${tour.price}`
-              | 
-              span.card__footer-text per person
-            p.card__ratings
-              span.card__footer-value= tour.ratingsAverage
-              | 
-              span.card__footer-text= `rating (${tour.ratingsQuantity})`
-            a.btn.btn--green.btn--small(href=`/tour/${tour.slug}`) Details
+      section.wrap.tours#tours
+        if tours.length
+          h2.title Find one that fits your calendar
+          //- Shown by setout.js, which also does the filtering
+          .filters(hidden)
+            fieldset
+              legend Difficulty
+              .filters__options
+                button.option(type='button', data-level='', aria-pressed='true') All
+                each level in ['easy', 'medium', 'difficult']
+                  button.option(type='button', data-level=level, aria-pressed='false')= tourView.capitalize(level)
+            fieldset
+              legend Leaves in
+              .filters__options
+                button.option(type='button', data-month='', aria-pressed='true') Any month
+                each month in [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+                  button.option(type='button', data-month=month, aria-pressed='false', aria-label=tourView.monthName(month))= tourView.monthName(month).slice(0, 3)
+            p.filters__count(aria-live='polite')
+          .tour-list
+            each tour in tours
+              +tourRow(tour)
+        else
+          h2.title No tours are open right now
+
+      if guides.length
+        section.band
+          .wrap.band__inner
+            .band__head
+              h2.title= everyTourHasLead ? 'Every tour has a lead guide' : 'Meet the guides'
+              p #{tourView.count(guides.length)} #{guides.length === 1 ? 'person guides' : 'people guide'} these tours. You'll see who is going on each tour's page.
+            ul.people
+              each entry in guides
+                - const lead = entry.guide.role === 'lead-guide'
+                li.person(class={ 'person--lead': lead })
+                  img(src=`/img/users/${entry.guide.photo}`, alt='', loading='lazy')
+                  strong= entry.guide.name
+                  span= `${lead ? 'Leads' : 'Guides'} ${entry.tours} ${entry.tours === 1 ? 'tour' : 'tours'}`

@@ -1,30 +1,29 @@
+include _mixins
+
 doctype html
-html 
+html(lang='en')
   head
-  block head
+    block head
       meta(charset='UTF-8')
       meta(name='viewport' content='width=device-width, initial-scale=1.0')
-      link(rel='stylesheet' href='/css/style.css')
-      link(rel='shortcut icon' type='image/png' href='/img/favicon.png')
-      link(rel='stylesheet' href='https://fonts.googleapis.com/css?family=Lato:300,300i,700')
-      title Natours | #{title}
+      link(rel='stylesheet' href='https://fonts.googleapis.com/css2?family=National+Park:wght@600;700;800&family=Public+Sans:wght@400;600&display=swap')
+      link(rel='stylesheet' href='/css/setout.css')
+      link(rel='icon' type='image/svg+xml' href='/img/setout-favicon.svg')
+      link(rel='alternate icon' type='image/png' href='/img/setout-favicon.png')
+      link(rel='apple-touch-icon' href='/img/setout-favicon.png')
+      title Setout | #{title}
 
-      <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  body
+    // HEADER
+    include _header
 
-  body 
-  // HEADER
+    // CONTENT
+    block content
+      h1 This is a placeholder heading
 
-  include _header
+    // FOOTER
+    include _footer
 
-  // CONTENT 
-
-  block content
-    h1 This is a placeholder heading
-
-
-  // FOOTER
-
-  include _footer
-
-  script(src='https://js.stripe.com/v3/')
-  script(src='/js/bundle.js')
+    script(src='https://js.stripe.com/v3/')
+    script(src='/js/bundle.js')
+    script(src='/js/setout.js')

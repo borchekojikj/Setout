@@ -56,7 +56,7 @@ module.exports = class Email {
   }
 
   async sendWelcome() {
-    await this.send('welcome', 'Welcome to the Natours App!');
+    await this.send('welcome', 'Welcome to Setout!');
   }
 
   async sendPasswordReset() {

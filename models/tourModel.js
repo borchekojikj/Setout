@@ -100,7 +100,9 @@ const tourSchema = new mongoose.Schema(
         coordinates: [Number],
         address: String,
         description: String,
-        day: Number
+        day: Number,
+        // Optional: one of the tour's photos, shown when this stop is picked
+        image: String
       }
     ],
     guides: [

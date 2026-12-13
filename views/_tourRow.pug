@@ -1,0 +1,54 @@
+mixin tourRow(tour)
+  - const months = tourView.months(tour)
+  - const route = tourView.route(tour, { width: 260, height: 120, pad: 18, gap: 23 })
+  article.tour-row(data-difficulty=tour.difficulty, data-months=months.join(','))
+    .tour-row__photo
+      img(src=`/img/tours/${tour.imageCover}`, alt='', loading='lazy')
+
+    .tour-row__about
+      h2.tour-row__name= tour.name
+      p= tour.summary
+      dl.tour-row__facts
+        div
+          dt Length
+          dd= tourView.days(tour.duration)
+        div
+          dt Difficulty
+          dd: +difficulty(tour.difficulty)
+        if tourView.town(tour.startLocation)
+          div
+            dt Starts in
+            dd= tourView.town(tour.startLocation)
+        div
+          dt Group size
+          dd= `Up to ${tour.maxGroupSize}`
+
+    .tour-row__route
+      if route
+        svg.route-small(viewBox='0 0 260 120', role='img', aria-label=`Route of ${tour.name}`)
+          if route.points.length > 1
+            polyline(points=route.path)
+          each point in route.points
+            circle(cx=point.x, cy=point.y, r='11')
+            text(x=point.x, y=point.y + 4)= point.day
+      ol.stop-list
+        each stop in tour.locations
+          li
+            span.stop-list__day= `Day ${stop.day}`
+            span= stop.description
+
+    .tour-row__buy
+      p.tour-row__price= tourView.money(tour.price)
+      p.muted per person
+      p.tour-row__rating
+        if tour.ratingsQuantity
+          strong= tour.ratingsAverage.toFixed(1)
+          |  from #{tour.ratingsQuantity} #{tour.ratingsQuantity === 1 ? 'review' : 'reviews'}
+        else
+          | No reviews yet
+      p.tour-row__months
+        if months.length
+          | Leaves in #{tourView.list(months.map(tourView.monthName))}
+        else
+          | No dates set yet
+      a.btn(href=`/tour/${tour.slug}`, aria-label=`See ${tour.name}`) See the tour

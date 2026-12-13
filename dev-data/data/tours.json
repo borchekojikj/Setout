@@ -189,28 +189,32 @@
         "description": "Zion Canyon National Park",
         "type": "Point",
         "coordinates": [-112.987418, 37.198125],
-        "day": 1
+        "day": 1,
+        "image": "tour-5-cover.jpg"
       },
       {
         "_id": "5c88fa8cf4afda39709c2964",
         "description": "Antelope Canyon",
         "type": "Point",
         "coordinates": [-111.376161, 36.86438],
-        "day": 4
+        "day": 4,
+        "image": "tour-5-3.jpg"
       },
       {
         "_id": "5c88fa8cf4afda39709c2963",
         "description": "Grand Canyon National Park",
         "type": "Point",
         "coordinates": [-112.115763, 36.058973],
-        "day": 5
+        "day": 5,
+        "image": "tour-5-1.jpg"
       },
       {
         "_id": "5c88fa8cf4afda39709c2962",
         "description": "Joshua Tree National Park",
         "type": "Point",
         "coordinates": [-116.107963, 34.011646],
-        "day": 9
+        "day": 9,
+        "image": "tour-5-2.jpg"
       }
     ]
   },

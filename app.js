@@ -12,6 +12,7 @@ const cookieParser = require('cookie-parser');
 const cors = require('cors');
 // const bookingController = require('./controllers/bookingController');
 const AppError = require('./utils/appError');
+const tourView = require('./utils/tourView');
 const globalErrorHandler = require('./controllers/errorController');
 
 const tourRouter = require('./routes/tourRoutes');
@@ -25,6 +26,7 @@ const app = express();
 
 app.set('view engine', 'pug');
 app.set('views', path.join(__dirname, 'views'));
+app.locals.tourView = tourView;
 
 // IMPLAMENT CORS
 
