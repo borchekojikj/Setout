@@ -17,11 +17,18 @@ const bookingSchema = new mongoose.Schema({
   },
   createdAt: {
     type: Date,
-    default: Date.now()
+    default: Date.now
   },
   paid: {
     type: Boolean,
     default: true
+  },
+  // The Stripe checkout that paid for this booking. Bookings added by the team
+  // have none.
+  stripeSession: {
+    type: String,
+    unique: true,
+    sparse: true
   }
 });
 

@@ -1,6 +1,6 @@
 const path = require('path');
 const express = require('express');
-// const bodyParser = require('body-parser');
+const bodyParser = require('body-parser');
 const morgan = require('morgan');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
@@ -10,7 +10,7 @@ const hpp = require('hpp');
 const cookieParser = require('cookie-parser');
 // const compression = require('compression');
 const cors = require('cors');
-// const bookingController = require('./controllers/bookingController');
+const bookingController = require('./controllers/bookingController');
 const AppError = require('./utils/appError');
 const tourView = require('./utils/tourView');
 const globalErrorHandler = require('./controllers/errorController');
@@ -104,11 +104,12 @@ const limiter = rateLimit({
 });
 app.use('/api', limiter);
 
-// app.post(
-//   '/webhook-checkout',
-//   bodyParser.raw({ type: 'application/json' }),
-//   bookingController.webhookCheckout
-// );
+// Before the body parser: Stripe's signature covers the raw body
+app.post(
+  '/webhook-checkout',
+  bodyParser.raw({ type: 'application/json' }),
+  bookingController.webhookCheckout
+);
 
 // Body parser, reading data from body into req.body
 app.use(express.json({ limit: '10kb' }));

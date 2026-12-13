@@ -55,6 +55,7 @@ JWT_EXPIRES_IN=90d
 JWT_COOKIE_EXPIRES_IN=90
 
 STRIPE_SECRET_KEY=sk_test_your_key
+STRIPE_WEBHOOK_SECRET=
 
 EMAIL_HOST=
 EMAIL_PORT=
@@ -82,6 +83,16 @@ curl http://localhost:3030/api/v1/users/signup -H "Content-Type: application/jso
 
 Without working email settings the answer is an error, because the welcome email could not be sent. The account exists anyway, and you can log in.
 
+**To try a booking**, pay with Stripe's test card `4242 4242 4242 4242`, any future date and any three digits. It is booked as soon as you return to the site.
+
+Stripe can also report payments on its own, for customers who close the page before they return. On your computer, the [Stripe CLI](https://docs.stripe.com/stripe-cli) passes these messages on. It prints a secret that belongs in `STRIPE_WEBHOOK_SECRET`:
+
+```bash
+stripe listen --events checkout.session.completed --forward-to localhost:3030/webhook-checkout
+```
+
+On a server, add `https://your-address/webhook-checkout` as a webhook in Stripe for the event `checkout.session.completed`. While the secret is empty, the app refuses all of these messages.
+
 ## The API
 
 Everything starts with `/api/v1`. Logging in returns a token. Send it as `Authorization: Bearer YOUR_TOKEN`.
@@ -108,6 +119,7 @@ curl -g "http://localhost:3030/api/v1/tours?difficulty=easy&price[lt]=1000&sort=
 
 ## Good places to look in the code
 
+- [`controllers/bookingController.js`](controllers/bookingController.js): a booking is saved only after Stripe confirms the payment. The customer's return and Stripe's own message lead to the same function, and one payment never counts twice.
 - [`utils/tourView.js`](utils/tourView.js): turns coordinates into the route drawings. It corrects for the curve of the earth and moves stops apart when they would overlap.
 - [`public/js/setout.js`](public/js/setout.js): the filters, photos and stops, without a framework or a build step. Without JavaScript, every tour is simply listed.
 - [`controllers/handlerFactory.js`](controllers/handlerFactory.js): one set of functions to read, create, change and delete, shared by tours, users, reviews and bookings.
@@ -126,7 +138,7 @@ Headings are set in National Park, a typeface modelled on the carved wooden sign
 
 This is a portfolio project, not a live service.
 
-- **Payments are not confirmed with Stripe yet.** A booking is saved when the customer returns to the site, without checking that it was paid. Do not take real payments with it. The webhook that should do this is in the code, but switched off.
+- Refunds in Stripe do not remove a booking.
 - The "Sign up" button and the links in the footer do nothing yet, and there is no page to reset a password.
 - Customers see the departure dates but cannot choose one.
 - The imported users cannot log in, because the import hashes their passwords a second time.
