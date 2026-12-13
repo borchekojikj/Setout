@@ -36,8 +36,8 @@ Built with **Node.js**, **Express**, **MongoDB** with Mongoose, **Pug**, **Strip
 You need Node 18.17 or newer and a MongoDB database, either on your computer or at [MongoDB Atlas](https://www.mongodb.com/atlas).
 
 ```bash
-git clone https://github.com/borchekojikj/natours.git
-cd natours
+git clone https://github.com/borchekojikj/Setout.git
+cd Setout
 npm ci --omit=dev
 ```
 
